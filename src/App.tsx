@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import './App.css';
 
-type Resource = 'Timber' | 'Clay' | 'Reed' | 'Grain' | 'Copper';
+type Resource = 'Wood' | 'Brick' | 'Sheep' | 'Grain' | 'Stone';
 type TileResource = Resource | 'Lagoon';
 type Phase = 'lobby' | 'playing' | 'finished';
 type BuildKind = 'route' | 'settlement' | 'city';
@@ -88,40 +88,40 @@ type ConnectMessage =
   | { type: 'join'; name: string; code: string }
   | { type: 'rejoin'; code: string; playerId: string };
 
-const RESOURCES: Resource[] = ['Timber', 'Clay', 'Reed', 'Grain', 'Copper'];
+const RESOURCES: Resource[] = ['Wood', 'Brick', 'Sheep', 'Grain', 'Stone'];
 const RESOURCE_META: Record<Resource, { icon: string; color: string }> = {
-  Timber: { icon: '🌲', color: '#4e9a69' },
-  Clay: { icon: '🧱', color: '#cb765a' },
-  Reed: { icon: '🌿', color: '#8ebc78' },
-  Grain: { icon: '🌾', color: '#d8b456' },
-  Copper: { icon: '⛏', color: '#d68a5c' },
+  Wood: { icon: '🌲', color: '#638d54' },
+  Brick: { icon: '🧱', color: '#b66b4c' },
+  Sheep: { icon: '🐑', color: '#88a95c' },
+  Grain: { icon: '🌾', color: '#c69a37' },
+  Stone: { icon: '🪨', color: '#858b90' },
 };
 const TILE_META: Record<TileResource, { icon: string; label: string; color: string }> = {
-  Timber: { ...RESOURCE_META.Timber, label: 'PINEWOOD' },
-  Clay: { ...RESOURCE_META.Clay, label: 'RED CLIFF' },
-  Reed: { ...RESOURCE_META.Reed, label: 'REED BANK' },
-  Grain: { ...RESOURCE_META.Grain, label: 'GOLDEN FIELD' },
-  Copper: { ...RESOURCE_META.Copper, label: 'COPPER HILL' },
+  Wood: { ...RESOURCE_META.Wood, label: 'FOREST' },
+  Brick: { ...RESOURCE_META.Brick, label: 'HILLS' },
+  Sheep: { ...RESOURCE_META.Sheep, label: 'PASTURE' },
+  Grain: { ...RESOURCE_META.Grain, label: 'FIELDS' },
+  Stone: { ...RESOURCE_META.Stone, label: 'MOUNTAINS' },
   Lagoon: { icon: '✦', label: 'LAGOON', color: '#4e9caa' },
 };
 const BUILD_COSTS: Record<BuildKind, Partial<Record<Resource, number>>> = {
-  route: { Timber: 1, Clay: 1 },
-  settlement: { Timber: 1, Clay: 1, Reed: 1, Grain: 1 },
-  city: { Grain: 2, Copper: 3 },
+  route: { Wood: 1, Brick: 1 },
+  settlement: { Wood: 1, Brick: 1, Sheep: 1, Grain: 1 },
+  city: { Grain: 2, Stone: 3 },
 };
-const DEVELOPMENT_COST: Partial<Record<Resource, number>> = { Reed: 1, Grain: 1, Copper: 1 };
+const DEVELOPMENT_COST: Partial<Record<Resource, number>> = { Sheep: 1, Grain: 1, Stone: 1 };
 const BUILD_LABELS: Record<BuildKind, string> = {
-  route: 'SEA ROUTE',
-  settlement: 'OUTPOST',
+  route: 'ROAD',
+  settlement: 'SETTLEMENT',
   city: 'CITY',
 };
 const STORAGE_KEY = 'tidebound-room';
 const EMPTY_RESOURCE_COUNTS: Record<Resource, number> = {
-  Timber: 0,
-  Clay: 0,
-  Reed: 0,
+  Wood: 0,
+  Brick: 0,
+  Sheep: 0,
   Grain: 0,
-  Copper: 0,
+  Stone: 0,
 };
 const MAP_TILE_SPACING = 34;
 
@@ -158,18 +158,18 @@ function App() {
   const [selectedNode, setSelectedNode] = useState<string | null>(null);
   const [selectedEdge, setSelectedEdge] = useState<string | null>(null);
   const [buildMode, setBuildMode] = useState<BuildKind>('route');
-  const [tradeGive, setTradeGive] = useState<Resource>('Timber');
+  const [tradeGive, setTradeGive] = useState<Resource>('Wood');
   const [tradeReceive, setTradeReceive] = useState<Resource>('Grain');
   const [tradeTarget, setTradeTarget] = useState('');
-  const [offerGive, setOfferGive] = useState<Resource>('Timber');
+  const [offerGive, setOfferGive] = useState<Resource>('Wood');
   const [offerReceive, setOfferReceive] = useState<Resource>('Grain');
   const [offerGiveAmount, setOfferGiveAmount] = useState(1);
   const [offerReceiveAmount, setOfferReceiveAmount] = useState(1);
   const [discardCounts, setDiscardCounts] = useState(EMPTY_RESOURCE_COUNTS);
   const [selectedDevelopmentCard, setSelectedDevelopmentCard] = useState<DevelopmentCardType | null>(null);
-  const [developmentResource, setDevelopmentResource] = useState<Resource>('Timber');
-  const [plentyFirst, setPlentyFirst] = useState<Resource>('Timber');
-  const [plentySecond, setPlentySecond] = useState<Resource>('Clay');
+  const [developmentResource, setDevelopmentResource] = useState<Resource>('Wood');
+  const [plentyFirst, setPlentyFirst] = useState<Resource>('Wood');
+  const [plentySecond, setPlentySecond] = useState<Resource>('Brick');
   const [notice, setNotice] = useState('');
   const [connection, setConnection] = useState('Not connected');
   const socketRef = useRef<WebSocket | null>(null);
@@ -305,15 +305,15 @@ function App() {
         </header>
 
         <section className="welcome">
-          <p className="kicker">CHART A COURSE. BUILD A HOME.</p>
-          <h1>Small islands.<br /><em>Big horizons.</em></h1>
+          <p className="kicker">A STRATEGY GAME FOR FRIENDS</p>
+          <h1>Build your<br /><em>island empire.</em></h1>
           <p className="welcome-copy">
-            Gather what the islands offer, grow your settlement, and see who can
-            shape the archipelago. Bring your crew and make a new map together.
+            Gather resources, build roads and settlements, and race your friends
+            to victory.
           </p>
 
           <div className="room-card">
-            <label htmlFor="player-name">YOUR CALLSIGN</label>
+            <label htmlFor="player-name">PLAYER NAME</label>
             <input
               id="player-name"
               maxLength={18}
@@ -322,9 +322,9 @@ function App() {
               onChange={(event) => setName(event.target.value)}
             />
             <button className="primary-button" onClick={handleCreate}>
-              CREATE A CREW <span aria-hidden="true">↗</span>
+              CREATE GAME <span aria-hidden="true">↗</span>
             </button>
-            <div className="card-divider"><span>OR JOIN FRIENDS</span></div>
+            <div className="card-divider"><span>OR JOIN A GAME</span></div>
             <div className="join-controls">
               <input
                 aria-label="Crew code"
@@ -381,7 +381,7 @@ function App() {
       <div className="game-grid">
         <aside className="players-panel panel">
           <div className="panel-heading">
-            <div><span className="kicker">YOUR CREW</span><h2>Expedition</h2></div>
+            <div><span className="kicker">PLAYERS</span><h2>Game lobby</h2></div>
             <span className="player-count">{room.players.length}/4</span>
           </div>
           <div className="player-list">
@@ -422,13 +422,13 @@ function App() {
                   disabled={room.players.length < 2}
                   onClick={() => send({ type: 'action', action: 'start' })}
                 >
-                  START EXPEDITION
+                  START GAME
                 </button>
               )}
             </div>
           ) : (
             <div className="resource-panel">
-              <div className="section-title"><span>YOUR SUPPLIES</span><small>{me ? Object.values(me.resources).reduce((sum, value) => sum + value, 0) : 0} TOTAL</small></div>
+              <div className="section-title"><span>RESOURCES</span><small>{me ? Object.values(me.resources).reduce((sum, value) => sum + value, 0) : 0} TOTAL</small></div>
               {RESOURCES.map((resource) => (
                 <div className="resource-line" key={resource}>
                   <span><i style={{ backgroundColor: RESOURCE_META[resource].color }}>{RESOURCE_META[resource].icon}</i>{resource}</span>
@@ -446,7 +446,7 @@ function App() {
 
         <section className="map-panel panel">
           <div className="map-heading">
-            <div><span className="kicker">THE EASTERN REACH</span><h1>Isles of Aster</h1></div>
+            <div><span className="kicker">BOARD</span><h1>Island map</h1></div>
             <div className="turn-chip">
               <span>{room.phase === 'lobby' ? 'WAITING TO SAIL' : room.phase === 'finished' ? 'EXPEDITION COMPLETE' : `ROUND ${room.round}`}</span>
               {room.phase === 'playing' && <strong>{currentPlayer?.name ?? '—'}’s turn</strong>}
@@ -625,7 +625,7 @@ function App() {
         </section>
 
         <aside className="actions-panel panel">
-          <div className="section-title"><span>VOYAGE</span><small>{room.phase === 'lobby' ? 'CREW LOBBY' : room.phase.toUpperCase()}</small></div>
+          <div className="section-title"><span>GAME</span><small>{room.phase === 'lobby' ? 'LOBBY' : room.phase.toUpperCase()}</small></div>
           {room.phase === 'playing' && room.dice ? (
             <>
               <div className="dice-display">
@@ -750,7 +750,7 @@ function App() {
                   disabled={room.awaitingStormMove}
                   onClick={() => send({ type: 'action', action: 'roll' })}
                 >
-                  ROLL THE TIDE <span>↗</span>
+                  ROLL DICE <span>↗</span>
                 </button>
               )}
 
@@ -813,9 +813,9 @@ function App() {
                         : 'Select one of your outposts to upgrade.'}
                   </p>
 
-                  <div className="trade-controls">
-                    <div className="section-title"><span>HARBOR EXCHANGE</span><small>{tradeRate}:1</small></div>
-                    <p className="action-hint">Standard trade is 4:1. Your harbors improve the rate for connected supplies.</p>
+                  <details className="trade-controls advanced-section">
+                    <summary>Trade with bank <span>{tradeRate}:1</span></summary>
+                    <p className="action-hint">Trade at 4:1, or use a harbor for a better rate.</p>
                     <div className="trade-selects">
                       <select aria-label="Supply to exchange" value={tradeGive} onChange={(event) => setTradeGive(event.target.value as Resource)}>
                         {RESOURCES.map((resource) => <option key={resource}>{resource}</option>)}
@@ -832,11 +832,11 @@ function App() {
                     >
                       EXCHANGE {tradeRate}:1
                     </button>
-                  </div>
+                  </details>
 
-                  <div className="trade-controls">
-                    <div className="section-title"><span>DEVELOPMENT DECK</span><small>{room.developmentDeckCount} LEFT</small></div>
-                    <p className="cost-hint">1 Reed · 1 Grain · 1 Copper</p>
+                  <details className="trade-controls advanced-section">
+                    <summary>Buy development card <span>{room.developmentDeckCount} left</span></summary>
+                    <p className="cost-hint">1 Sheep · 1 Grain · 1 Stone</p>
                     <button
                       className="exchange-button"
                       disabled={
@@ -847,11 +847,11 @@ function App() {
                     >
                       BUY DEVELOPMENT CARD
                     </button>
-                  </div>
+                  </details>
 
                   {room.players.length > 1 && (
-                    <div className="player-trade">
-                      <div className="section-title"><span>OFFER A TRADE</span><small>CREW</small></div>
+                    <details className="player-trade advanced-section">
+                      <summary>Trade with a player</summary>
                       <select aria-label="Trade partner" value={tradeTarget} onChange={(event) => setTradeTarget(event.target.value)}>
                         <option value="">Choose a player</option>
                         {room.players.filter((player) => player.id !== playerId).map((player) => (
@@ -884,7 +884,7 @@ function App() {
                       >
                         SEND OFFER
                       </button>
-                    </div>
+                    </details>
                   )}
                   <button className="end-turn-button" disabled={room.awaitingStormMove} onClick={() => send({ type: 'action', action: 'end' })}>END YOUR TURN <span>→</span></button>
                 </>
@@ -920,12 +920,12 @@ function App() {
             </div>
           )}
 
-          <div className="log-panel">
-            <div className="section-title"><span>SHIP'S LOG</span><small>LIVE</small></div>
+          <details className="log-panel advanced-section">
+            <summary>Game log <span>recent actions</span></summary>
             <ul>
               {room.log.slice(-5).reverse().map((entry, index) => <li key={`${entry}-${index}`}>{entry}</li>)}
             </ul>
-          </div>
+          </details>
           {notice && <p className="notice game-notice" role="status">{notice}</p>}
         </aside>
       </div>

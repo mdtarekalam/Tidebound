@@ -5,6 +5,7 @@ friends. Players gather supplies from numbered islands, chart connected sea
 routes, found outposts, upgrade them into cities, and trade with the harbor or
 one another across an expanded 37-island map. Its rules follow the classic
 base-game structure, adapted to Tidebound's larger board.
+The five resources are Wood, Brick, Sheep, Grain, and Stone.
 
 ## Run locally
 
@@ -57,10 +58,10 @@ prototype does not yet include accounts or persistent games.
 - A seven makes each player holding more than seven supplies discard half,
   rounded down. Then move the storm, which blocks production and may steal a
   random supply from a rival with a nearby outpost.
-- Build a route for 1 Timber and 1 Clay; a connected, spaced outpost for
-  1 Timber, 1 Clay, 1 Reed, and 1 Grain; or upgrade an outpost to a city for
-  2 Grain and 3 Copper.
-- Buy development cards for 1 Reed, 1 Grain, and 1 Copper. Knight, Road
+- Build a route for 1 Wood and 1 Brick; a connected, spaced outpost for
+  1 Wood, 1 Brick, 1 Sheep, and 1 Grain; or upgrade an outpost to a city for
+  2 Grain and 3 Stone.
+- Buy development cards for 1 Sheep, 1 Grain, and 1 Stone. Knight, Road
   Building, Year of Plenty, and Monopoly cards have their classic effects;
   Victory Point cards remain hidden until they decide the game. Only one
   development card can be played each turn, and a card cannot be played on the

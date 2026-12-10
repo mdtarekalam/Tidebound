@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto';
 
-export const RESOURCE_TYPES = ['Timber', 'Clay', 'Reed', 'Grain', 'Copper'];
+export const RESOURCE_TYPES = ['Wood', 'Brick', 'Sheep', 'Grain', 'Stone'];
 export const BUILD_COSTS = {
-  route: { Timber: 1, Clay: 1 },
-  settlement: { Timber: 1, Clay: 1, Reed: 1, Grain: 1 },
-  city: { Grain: 2, Copper: 3 },
-  development: { Reed: 1, Grain: 1, Copper: 1 },
+  route: { Wood: 1, Brick: 1 },
+  settlement: { Wood: 1, Brick: 1, Sheep: 1, Grain: 1 },
+  city: { Grain: 2, Stone: 3 },
+  development: { Sheep: 1, Grain: 1, Stone: 1 },
 };
 
 const BOARD_RADIUS = 3;
@@ -18,18 +18,18 @@ const DEVELOPMENT_CARDS = [
   ...Array(2).fill('Monopoly'),
 ];
 const HARBOR_TYPES = [
-  { type: 'generic' }, { type: 'specific', resource: 'Timber' },
-  { type: 'generic' }, { type: 'specific', resource: 'Clay' },
-  { type: 'specific', resource: 'Reed' }, { type: 'generic' },
+  { type: 'generic' }, { type: 'specific', resource: 'Wood' },
+  { type: 'generic' }, { type: 'specific', resource: 'Brick' },
+  { type: 'specific', resource: 'Sheep' }, { type: 'generic' },
   { type: 'specific', resource: 'Grain' }, { type: 'generic' },
-  { type: 'specific', resource: 'Copper' },
+  { type: 'specific', resource: 'Stone' },
 ];
 const TERRAIN_BAG = [
-  'Timber', 'Timber', 'Timber', 'Timber', 'Timber', 'Timber', 'Timber', 'Timber',
-  'Clay', 'Clay', 'Clay', 'Clay', 'Clay', 'Clay',
-  'Reed', 'Reed', 'Reed', 'Reed', 'Reed', 'Reed', 'Reed', 'Reed',
+  'Wood', 'Wood', 'Wood', 'Wood', 'Wood', 'Wood', 'Wood', 'Wood',
+  'Brick', 'Brick', 'Brick', 'Brick', 'Brick', 'Brick',
+  'Sheep', 'Sheep', 'Sheep', 'Sheep', 'Sheep', 'Sheep', 'Sheep', 'Sheep',
   'Grain', 'Grain', 'Grain', 'Grain', 'Grain', 'Grain', 'Grain', 'Grain',
-  'Copper', 'Copper', 'Copper', 'Copper', 'Copper', 'Copper',
+  'Stone', 'Stone', 'Stone', 'Stone', 'Stone', 'Stone',
   'Lagoon',
 ];
 const NUMBER_BAG = [

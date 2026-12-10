@@ -1528,3 +1528,710 @@
 .offer-buttons button:hover {
   filter: brightness(1.2);
 }
+
+.landing,
+.game-shell {
+  color: #233739;
+  background: #f2f5f2;
+}
+
+.landing {
+  overflow: auto;
+  padding: 24px clamp(18px, 5vw, 72px) 18px;
+}
+
+.landing-glow,
+.island-art {
+  display: none;
+}
+
+.landing-header,
+.landing-footer {
+  width: min(1120px, 100%);
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.wordmark {
+  color: #183c39;
+}
+
+.brand-mark {
+  border-color: #87a59a;
+  color: #356a57;
+}
+
+.connection-indicator {
+  color: #617875;
+  font-size: 11px;
+  letter-spacing: 0.4px;
+}
+
+.welcome {
+  width: min(440px, 100%);
+  margin: clamp(42px, 9vh, 82px) auto;
+  text-align: center;
+}
+
+.kicker {
+  color: #527a66;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+.welcome h1 {
+  color: #183c39;
+  font-family: var(--sans);
+  font-size: clamp(42px, 6vw, 64px);
+  font-weight: 750;
+  letter-spacing: -2px;
+  line-height: 1.06;
+}
+
+.welcome h1 em {
+  color: #477d57;
+}
+
+.welcome-copy {
+  margin-right: auto;
+  margin-left: auto;
+  color: #536966;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.room-card {
+  margin-right: auto;
+  margin-left: auto;
+  border-color: #d7e1dc;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 26px rgba(32, 63, 53, 0.08);
+  backdrop-filter: none;
+  text-align: left;
+}
+
+.room-card label,
+.card-divider {
+  color: #536966;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+}
+
+.room-card input,
+.trade-selects select,
+.player-trade > select,
+.development-choice > select,
+.trade-selects input,
+.discard-line input {
+  border-color: #cbd8d2;
+  background: #fbfcfb;
+  color: #233739;
+  font-size: 13px;
+}
+
+.room-card input {
+  border-radius: 8px;
+}
+
+.room-card input::placeholder {
+  color: #83938d;
+}
+
+.primary-button {
+  border-radius: 8px;
+  background: #467c56;
+  color: #fff;
+  font-size: 12px;
+  letter-spacing: 0.3px;
+}
+
+.primary-button:hover:not(:disabled) {
+  background: #356a49;
+}
+
+.join-button,
+.copy-button,
+.exchange-button {
+  border-color: #c8d7ce;
+  border-radius: 8px;
+  background: #edf4ee;
+  color: #315e45;
+  font-size: 11px;
+  letter-spacing: 0.2px;
+}
+
+.join-button:hover,
+.copy-button:hover,
+.exchange-button:hover:not(:disabled) {
+  background: #dfece1;
+}
+
+.card-divider::before,
+.card-divider::after {
+  background: #e2e8e4;
+}
+
+.room-note,
+.landing-footer {
+  color: #71847e;
+  font-size: 11px;
+  letter-spacing: 0.3px;
+}
+
+.landing-footer {
+  padding-top: 14px;
+  border-color: #dbe3df;
+}
+
+.game-shell {
+  min-height: 100vh;
+  padding: 18px clamp(12px, 2.5vw, 36px);
+}
+
+.game-header {
+  max-width: 1540px;
+  margin: 0 auto;
+  border-color: #d7e1dc;
+}
+
+.header-room {
+  gap: 12px;
+}
+
+.room-code {
+  color: #315e45;
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+
+.game-grid {
+  grid-template-columns: minmax(210px, 245px) minmax(0, 1fr) minmax(255px, 285px);
+  gap: 12px;
+  max-width: 1540px;
+  align-items: start;
+  margin: 14px auto 0;
+}
+
+.panel {
+  border: 1px solid #d6e0db;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgba(34, 58, 49, 0.05);
+}
+
+.players-panel,
+.actions-panel {
+  padding: 16px;
+}
+
+.panel-heading h2 {
+  color: #233739;
+  font-family: var(--sans);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.player-count {
+  border-color: #d4dfd9;
+  color: #3c6551;
+  font-size: 12px;
+}
+
+.player-list {
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.player-card,
+.empty-seat {
+  border-color: #e5ebe7;
+  border-radius: 8px;
+  background: #f7f9f7;
+}
+
+.player-card.turn-active {
+  border-color: #8db598;
+  background: #edf6ee;
+}
+
+.player-identity strong {
+  color: #233739;
+  font-size: 12px;
+}
+
+.player-identity small,
+.empty-seat,
+.lobby-box p,
+.pieces-list span {
+  color: #627772;
+  font-size: 11px;
+}
+
+.player-score {
+  color: #356a49;
+}
+
+.player-score small,
+.pieces-list b {
+  color: #71847e;
+}
+
+.lobby-box {
+  border-color: #e3eae5;
+}
+
+.lobby-box strong {
+  color: #315e45;
+  font-size: 10px;
+}
+
+.lobby-box .primary-button {
+  justify-content: center;
+}
+
+.resource-panel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.resource-panel > .section-title,
+.resource-panel > .pieces-list {
+  grid-column: 1 / -1;
+}
+
+.section-title {
+  color: #49675c;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+}
+
+.section-title small {
+  color: #71847e;
+  font-size: 10px;
+  letter-spacing: 0;
+}
+
+.resource-line {
+  padding: 7px;
+  border: 1px solid #e1e9e4;
+  border-radius: 8px;
+  background: #f8faf8;
+  color: #314946;
+  font-size: 12px;
+}
+
+.resource-line i {
+  width: 25px;
+  height: 25px;
+  border-radius: 7px;
+  color: #fff;
+  font-size: 13px;
+}
+
+.resource-line strong {
+  color: #233739;
+  font-size: 14px;
+}
+
+.pieces-list {
+  gap: 8px;
+  border-color: #e2e9e5;
+}
+
+.map-panel {
+  padding: 14px;
+}
+
+.map-heading {
+  padding-bottom: 10px;
+}
+
+.map-heading h1 {
+  color: #233739;
+  font-family: var(--sans);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.turn-chip {
+  color: #627772;
+  font-size: 10px;
+  letter-spacing: 0.2px;
+}
+
+.turn-chip strong {
+  color: #315e45;
+  font-size: 13px;
+}
+
+.map-wrap {
+  border-color: #a7c7c9;
+  border-radius: 9px;
+}
+
+.tile-name {
+  display: none;
+}
+
+.map-legend {
+  justify-content: flex-start;
+  gap: 8px 14px;
+}
+
+.map-legend span {
+  color: #506761;
+  font-size: 11px;
+}
+
+.map-foot {
+  border-color: #e2e9e5;
+  color: #71847e;
+  font-size: 10px;
+  letter-spacing: 0.2px;
+}
+
+.map-foot span:last-child {
+  color: #3d6652;
+}
+
+.actions-panel {
+  color: #314946;
+}
+
+.voyage-placeholder {
+  min-height: 78px;
+  border-color: #d8e4dd;
+  border-radius: 8px;
+  background: #f8faf8;
+}
+
+.voyage-placeholder span {
+  color: #477d57;
+}
+
+.voyage-placeholder p,
+.dice-caption,
+.action-hint,
+.cost-hint {
+  color: #627772;
+  font-size: 12px;
+}
+
+.dice-display span {
+  border-color: #c9d7c9;
+  border-radius: 8px;
+  background: #f4edcf;
+  color: #263d36;
+}
+
+.turn-actions .primary-button {
+  min-height: 40px;
+}
+
+.build-picker {
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.build-choice {
+  padding: 9px 5px;
+  border-color: #d5dfd9;
+  border-radius: 7px;
+  background: #f7f9f7;
+  color: #536966;
+  font-size: 11px;
+  letter-spacing: 0;
+}
+
+.build-choice:hover,
+.build-choice-active {
+  border-color: #6b9b75;
+  background: #eaf3eb;
+  color: #315e45;
+}
+
+.cost-hint {
+  margin: 7px 0;
+}
+
+.action-hint {
+  line-height: 1.45;
+}
+
+.trade-controls,
+.player-trade {
+  padding-top: 0;
+  border: 0;
+}
+
+.advanced-section {
+  margin-top: 8px;
+  border: 1px solid #e0e8e3;
+  border-radius: 8px;
+  background: #f8faf8;
+}
+
+.advanced-section > summary {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  color: #315e45;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 650;
+  list-style: none;
+}
+
+.advanced-section > summary::-webkit-details-marker {
+  display: none;
+}
+
+.advanced-section > summary::after {
+  color: #648274;
+  content: '+';
+  font-size: 16px;
+}
+
+.advanced-section[open] > summary::after {
+  content: '−';
+}
+
+.advanced-section > summary span {
+  margin-left: auto;
+  color: #71847e;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.advanced-section > :not(summary) {
+  margin-right: 10px;
+  margin-left: 10px;
+}
+
+.advanced-section > :last-child {
+  margin-bottom: 10px;
+}
+
+.trade-selects select,
+.player-trade > select,
+.development-choice > select {
+  min-height: 36px;
+  border-radius: 7px;
+}
+
+.trade-selects input {
+  border-radius: 7px;
+}
+
+.exchange-button {
+  min-height: 36px;
+}
+
+.end-turn-button {
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #d5dfd9;
+  border-radius: 8px;
+  color: #315e45;
+  font-size: 11px;
+}
+
+.waiting-turn {
+  border-radius: 8px;
+  background: #f2f6f3;
+  color: #536966;
+  font-size: 12px;
+}
+
+.waiting-turn strong {
+  color: #315e45;
+}
+
+.winner-card,
+.offer-card {
+  border-color: #d7e4d7;
+  border-radius: 9px;
+  background: #f5f8ee;
+}
+
+.winner-card strong,
+.offer-card p,
+.offer-card p strong {
+  color: #314946;
+}
+
+.offer-card > small {
+  color: #627772;
+}
+
+.offer-buttons button {
+  border-color: #b6cbbb;
+  border-radius: 7px;
+  background: #eaf3eb;
+  color: #315e45;
+  font-size: 11px;
+}
+
+.offer-buttons button:last-child {
+  border-color: #dfd4d0;
+  background: #f7f2f0;
+  color: #6b5550;
+}
+
+.log-panel {
+  margin-top: 10px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.log-panel ul {
+  gap: 6px;
+  margin-top: 0;
+}
+
+.log-panel li {
+  border-color: #7ca788;
+  color: #536966;
+  font-size: 11px;
+}
+
+.development-panel,
+.discard-action {
+  border-color: #dbe5df;
+  border-radius: 8px;
+  background: #f8faf8;
+}
+
+.development-card {
+  border-color: #c8d7ce;
+  border-radius: 6px;
+  background: #eff5f0;
+  color: #315e45;
+  font-size: 11px;
+}
+
+.development-card.selected {
+  border-color: #6b9b75;
+  color: #274c36;
+}
+
+.discard-action > p:first-child,
+.discard-line {
+  color: #51465a;
+  font-size: 12px;
+}
+
+.storm-action {
+  border-color: #d9c9e0;
+  border-radius: 8px;
+  background: #f8f2fa;
+}
+
+.storm-action p {
+  color: #574763;
+  font-size: 12px;
+}
+
+.game-footer {
+  max-width: 1540px;
+  margin-right: auto;
+  margin-left: auto;
+  border-color: #d7e1dc;
+  color: #71847e;
+  font-size: 10px;
+  letter-spacing: 0.3px;
+}
+
+.notice {
+  color: #8e5422;
+  font-size: 12px;
+}
+
+.game-notice {
+  border-color: #ead7bb;
+  border-radius: 8px;
+  background: #fff9ee;
+}
+
+@media (max-width: 1100px) {
+  .game-grid {
+    grid-template-columns: minmax(190px, 230px) minmax(0, 1fr);
+  }
+
+  .actions-panel {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 16px;
+  }
+
+  .actions-panel > .section-title,
+  .actions-panel > .log-panel,
+  .actions-panel > .notice,
+  .actions-panel > .turn-actions {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 690px) {
+  .landing {
+    padding: 18px 16px 14px;
+  }
+
+  .welcome {
+    width: 100%;
+    margin: 48px auto;
+  }
+
+  .welcome h1 {
+    font-size: clamp(40px, 12vw, 58px);
+  }
+
+  .game-shell {
+    padding: 12px 9px;
+  }
+
+  .game-grid {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .map-panel {
+    order: 0;
+    width: 100%;
+    padding: 10px;
+  }
+
+  .players-panel {
+    order: 1;
+    width: 100%;
+  }
+
+  .actions-panel {
+    order: 2;
+    width: 100%;
+    display: flex;
+  }
+
+  .map-heading h1 {
+    font-size: 20px;
+  }
+
+  .map-foot {
+    flex-wrap: wrap;
+    font-size: 9px;
+  }
+
+  .header-room {
+    gap: 6px;
+  }
+
+  .game-footer {
+    font-size: 9px;
+  }
+}

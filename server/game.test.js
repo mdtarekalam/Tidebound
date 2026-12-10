@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { addPlayer, applyAction, createBoard, createRoom } from './game.js';
+import { addPlayer, applyAction, BUILD_COSTS, createBoard, createRoom, RESOURCE_TYPES } from './game.js';
 
 function twoPlayerRoom() {
   const room = createRoom('ABC123', { id: 'host', name: 'Sailor' });
@@ -11,6 +11,19 @@ function twoPlayerRoom() {
 function stock(player, amount = 20) {
   for (const resource of Object.keys(player.resources)) player.resources[resource] = amount;
 }
+
+test('uses only wood, brick, sheep, grain, and stone resources', () => {
+  const board = createBoard(() => 0.5);
+
+  assert.deepEqual(RESOURCE_TYPES, ['Wood', 'Brick', 'Sheep', 'Grain', 'Stone']);
+  assert.deepEqual(BUILD_COSTS, {
+    route: { Wood: 1, Brick: 1 },
+    settlement: { Wood: 1, Brick: 1, Sheep: 1, Grain: 1 },
+    city: { Grain: 2, Stone: 3 },
+    development: { Sheep: 1, Grain: 1, Stone: 1 },
+  });
+  assert.deepEqual(new Set(board.tiles.map((tile) => tile.resource)), new Set([...RESOURCE_TYPES, 'Lagoon']));
+});
 
 test('creates a connected hex board with shared corners and routes', () => {
   const board = createBoard(() => 0.5);
@@ -68,12 +81,12 @@ test('dice produce for outposts and double for cities while the storm blocks one
   const guestTile = room.tiles.find((tile) => guestNode.tiles.includes(tile.id) && tile.id !== room.stormTile && tile.id !== hostTile?.id);
   assert.ok(hostTile);
   assert.ok(guestTile);
-  hostTile.resource = 'Timber';
+  hostTile.resource = 'Wood';
   hostTile.number = 2;
   hostNode.level = 2;
   guestTile.resource = 'Grain';
   guestTile.number = 2;
-  const hostBefore = room.players[0].resources.Timber;
+  const hostBefore = room.players[0].resources.Wood;
   const guestBefore = room.players[1].resources.Grain;
   const expectedYield = (playerId, resource) =>
     room.tiles
@@ -83,12 +96,12 @@ test('dice produce for outposts and double for cities while the storm blocks one
         const node = room.nodes.find((candidate) => candidate.id === nodeId);
         return sum + (node.owner === playerId ? node.level : 0);
       }, 0);
-  const hostYield = expectedYield('host', 'Timber');
+  const hostYield = expectedYield('host', 'Wood');
   const guestYield = expectedYield('guest', 'Grain');
 
   applyAction(room, 'host', { action: 'roll' }, () => 0);
 
-  assert.equal(room.players[0].resources.Timber - hostBefore, hostYield);
+  assert.equal(room.players[0].resources.Wood - hostBefore, hostYield);
   assert.equal(room.players[1].resources.Grain - guestBefore, guestYield);
 });
 
@@ -97,15 +110,15 @@ test('a resource is not produced when the bank cannot cover every settlement owe
   applyAction(room, 'host', { action: 'start' });
   const hostNode = room.nodes.find((node) => node.owner === 'host');
   const tile = room.tiles.find((candidate) => hostNode.tiles.includes(candidate.id) && candidate.id !== room.stormTile);
-  tile.resource = 'Timber';
+  tile.resource = 'Wood';
   tile.number = 2;
-  room.bank.Timber = 0;
-  const before = room.players.map((player) => player.resources.Timber);
+  room.bank.Wood = 0;
+  const before = room.players.map((player) => player.resources.Wood);
 
   applyAction(room, 'host', { action: 'roll' }, () => 0);
 
-  assert.deepEqual(room.players.map((player) => player.resources.Timber), before);
-  assert.ok(room.log.some((entry) => entry.includes('bank ran out of timber')));
+  assert.deepEqual(room.players.map((player) => player.resources.Wood), before);
+  assert.ok(room.log.some((entry) => entry.includes('bank ran out of wood')));
 });
 
 test('a seven requires moving the storm and can steal a supply from an adjacent rival', () => {
@@ -115,8 +128,8 @@ test('a seven requires moving the storm and can steal a supply from an adjacent 
   assert.ok(guestNode);
   const targetTileId = guestNode.tiles.find((id) => id !== room.stormTile);
   assert.notEqual(targetTileId, undefined);
-  room.players[1].resources.Timber = 1;
-  const hostBefore = room.players[0].resources.Timber;
+  room.players[1].resources.Wood = 1;
+  const hostBefore = room.players[0].resources.Wood;
 
   const diceRolls = [0, 0.999];
   applyAction(room, 'host', { action: 'roll' }, () => diceRolls.shift());
@@ -126,8 +139,8 @@ test('a seven requires moving the storm and can steal a supply from an adjacent 
   applyAction(room, 'host', { action: 'moveStorm', tileId: targetTileId }, () => 0);
   assert.equal(room.stormTile, targetTileId);
   assert.equal(room.awaitingStormMove, false);
-  assert.equal(room.players[0].resources.Timber, hostBefore + 1);
-  assert.equal(room.players[1].resources.Timber, 0);
+  assert.equal(room.players[0].resources.Wood, hostBefore + 1);
+  assert.equal(room.players[1].resources.Wood, 0);
 });
 
 test('a seven requires each player with over seven supplies to discard before the storm moves', () => {
@@ -136,7 +149,7 @@ test('a seven requires each player with over seven supplies to discard before th
   for (const player of room.players) {
     for (const resource of Object.keys(player.resources)) player.resources[resource] = 0;
   }
-  room.players[0].resources.Timber = 8;
+  room.players[0].resources.Wood = 8;
   room.players[1].resources.Grain = 10;
 
   const diceRolls = [0, 0.999];
@@ -147,13 +160,13 @@ test('a seven requires each player with over seven supplies to discard before th
     tile.id !== room.stormTile && tile.corners.every((nodeId) => !room.nodes.find((node) => node.id === nodeId)?.owner),
   ).id;
   assert.throws(() => applyAction(room, 'host', { action: 'moveStorm', tileId: targetTileId }), /discard supplies/);
-  applyAction(room, 'host', { action: 'discard', cards: { Timber: 4 } });
+  applyAction(room, 'host', { action: 'discard', cards: { Wood: 4 } });
   applyAction(room, 'guest', { action: 'discard', cards: { Grain: 5 } });
   assert.deepEqual(room.awaitingDiscards, {});
 
   applyAction(room, 'host', { action: 'moveStorm', tileId: targetTileId }, () => 0);
   assert.equal(room.stormTile, targetTileId);
-  assert.equal(room.players[0].resources.Timber, 4);
+  assert.equal(room.players[0].resources.Wood, 4);
   assert.equal(room.players[1].resources.Grain, 5);
 });
 
@@ -228,14 +241,14 @@ test('player trade offers are accepted by the named recipient and exchange suppl
   const room = twoPlayerRoom();
   applyAction(room, 'host', { action: 'start' });
   applyAction(room, 'host', { action: 'roll' }, () => 0);
-  room.players[0].resources.Timber = 2;
+  room.players[0].resources.Wood = 2;
   room.players[0].resources.Grain = 0;
-  room.players[1].resources.Timber = 0;
+  room.players[1].resources.Wood = 0;
   room.players[1].resources.Grain = 1;
   applyAction(room, 'host', {
     action: 'offer',
     toPlayerId: 'guest',
-    give: 'Timber',
+    give: 'Wood',
     giveAmount: 2,
     receive: 'Grain',
     receiveAmount: 1,
@@ -244,9 +257,9 @@ test('player trade offers are accepted by the named recipient and exchange suppl
 
   applyAction(room, 'guest', { action: 'offerReply', offerId, accept: true });
 
-  assert.equal(room.players[0].resources.Timber, 0);
+  assert.equal(room.players[0].resources.Wood, 0);
   assert.equal(room.players[0].resources.Grain, 1);
-  assert.equal(room.players[1].resources.Timber, 2);
+  assert.equal(room.players[1].resources.Wood, 2);
   assert.equal(room.players[1].resources.Grain, 0);
   assert.equal(room.offer, null);
 });
@@ -292,22 +305,23 @@ test('Monopoly and Year of Plenty move resources without minting bank cards', ()
   const plentyRoom = twoPlayerRoom();
   applyAction(plentyRoom, 'host', { action: 'start' });
   plentyRoom.players[0].developmentCards.push({ type: 'Year of Plenty', boughtRound: 0 });
-  const copperBank = plentyRoom.bank.Copper;
+  const stoneBefore = plentyRoom.players[0].resources.Stone;
+  const stoneBank = plentyRoom.bank.Stone;
   applyAction(plentyRoom, 'host', {
     action: 'playDevelopmentCard',
     card: 'Year of Plenty',
-    resources: ['Copper', 'Copper'],
+    resources: ['Stone', 'Stone'],
   });
-  assert.equal(plentyRoom.players[0].resources.Copper, 2);
-  assert.equal(plentyRoom.bank.Copper, copperBank - 2);
+  assert.equal(plentyRoom.players[0].resources.Stone, stoneBefore + 2);
+  assert.equal(plentyRoom.bank.Stone, stoneBank - 2);
 });
 
 test('Road Building places two connected routes without charging resources', () => {
   const room = twoPlayerRoom();
   applyAction(room, 'host', { action: 'start' });
   room.players[0].developmentCards.push({ type: 'Road Building', boughtRound: 0 });
-  const timberBefore = room.players[0].resources.Timber;
-  const clayBefore = room.players[0].resources.Clay;
+  const woodBefore = room.players[0].resources.Wood;
+  const brickBefore = room.players[0].resources.Brick;
   applyAction(room, 'host', { action: 'playDevelopmentCard', card: 'Road Building' });
 
   for (let routeCount = 0; routeCount < 2; routeCount++) {
@@ -321,8 +335,8 @@ test('Road Building places two connected routes without charging resources', () 
 
   assert.equal(room.freeRoutesRemaining, 0);
   assert.equal(room.players[0].pieces.routes, 4);
-  assert.equal(room.players[0].resources.Timber, timberBefore);
-  assert.equal(room.players[0].resources.Clay, clayBefore);
+  assert.equal(room.players[0].resources.Wood, woodBefore);
+  assert.equal(room.players[0].resources.Brick, brickBefore);
 });
 
 test('the first player to ten public points wins immediately', () => {
@@ -348,11 +362,11 @@ test('harbor exchanges enforce costs and turn advancement resets turn flags', ()
   const room = twoPlayerRoom();
   applyAction(room, 'host', { action: 'start' });
   applyAction(room, 'host', { action: 'roll' }, () => 0);
-  room.players[0].resources.Timber = 4;
+  room.players[0].resources.Wood = 4;
   const grainBefore = room.players[0].resources.Grain;
-  applyAction(room, 'host', { action: 'trade', give: 'Timber', receive: 'Grain' });
+  applyAction(room, 'host', { action: 'trade', give: 'Wood', receive: 'Grain' });
 
-  assert.equal(room.players[0].resources.Timber, 0);
+  assert.equal(room.players[0].resources.Wood, 0);
   assert.equal(room.players[0].resources.Grain, grainBefore + 1);
   applyAction(room, 'host', { action: 'end' });
   assert.equal(room.players[room.turnIndex].id, 'guest');
@@ -370,11 +384,11 @@ test('a general harbor improves bank trades to three supplies for one', () => {
   applyAction(room, 'host', { action: 'roll' }, () => 0);
   const harbor = room.harbors.find((candidate) => candidate.type === 'generic');
   room.nodes.find((node) => node.id === harbor.nodes[0]).owner = 'host';
-  room.players[0].resources.Timber = 3;
+  room.players[0].resources.Wood = 3;
   const grainBefore = room.players[0].resources.Grain;
 
-  applyAction(room, 'host', { action: 'trade', give: 'Timber', receive: 'Grain' });
+  applyAction(room, 'host', { action: 'trade', give: 'Wood', receive: 'Grain' });
 
-  assert.equal(room.players[0].resources.Timber, 0);
+  assert.equal(room.players[0].resources.Wood, 0);
   assert.equal(room.players[0].resources.Grain, grainBefore + 1);
 });
