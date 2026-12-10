@@ -2235,3 +2235,37 @@
     font-size: 9px;
   }
 }
+
+.lobby-actions {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.lobby-actions .primary-button {
+  min-height: 40px;
+  margin-top: 0;
+}
+
+.secondary-button {
+  min-height: 40px;
+  border: 1px solid #c8d7ce;
+  border-radius: 8px;
+  background: #edf4ee;
+  color: #315e45;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.secondary-button:hover:not(:disabled) {
+  background: #dfece1;
+}
+
+.secondary-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}

@@ -11,6 +11,7 @@ type DevelopmentCard = { type: DevelopmentCardType; boughtRound: number };
 type Player = {
   id: string;
   name: string;
+  isBot: boolean;
   color: string;
   connected: boolean;
   score: number;
@@ -396,7 +397,7 @@ function App() {
                 <span className="player-identity">
                   <strong>{player.name}{player.id === playerId ? ' (you)' : ''}</strong>
                   <small>
-                    {!player.connected ? 'Reconnecting' : player.id === room.hostId ? 'Crew captain' : room.phase === 'lobby' ? 'Ready to sail' : 'On the islands'}
+                    {player.isBot ? 'Bot player' : !player.connected ? 'Reconnecting' : player.id === room.hostId ? 'Crew captain' : room.phase === 'lobby' ? 'Ready to sail' : 'On the islands'}
                     {player.id === room.longestRoadPlayerId ? ' · Longest route' : ''}
                     {player.id === room.largestArmyPlayerId ? ' · Largest crew' : ''}
                   </small>
@@ -414,16 +415,25 @@ function App() {
               <span className="status-pulse" />
               <div>
                 <strong>CREW LOBBY</strong>
-                <p>{room.players.length < 2 ? 'Share your code to invite a friend.' : 'Your crew is ready when you are.'}</p>
+                <p>{room.players.length < 2 ? 'Invite a friend or add a bot to start.' : 'Your crew is ready when you are.'}</p>
               </div>
               {isHost && (
-                <button
-                  className="primary-button"
-                  disabled={room.players.length < 2}
-                  onClick={() => send({ type: 'action', action: 'start' })}
-                >
-                  START GAME
-                </button>
+                <div className="lobby-actions">
+                  <button
+                    className="secondary-button"
+                    disabled={room.players.length >= 4}
+                    onClick={() => send({ type: 'action', action: 'addBot' })}
+                  >
+                    ADD BOT
+                  </button>
+                  <button
+                    className="primary-button"
+                    disabled={room.players.length < 2}
+                    onClick={() => send({ type: 'action', action: 'start' })}
+                  >
+                    START GAME
+                  </button>
+                </div>
               )}
             </div>
           ) : (

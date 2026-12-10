@@ -1,9 +1,10 @@
 # Tidebound
 
 Tidebound is an original, browser-based island strategy game for up to four
-friends. Players gather supplies from numbered islands, chart connected sea
-routes, found outposts, upgrade them into cities, and trade with the harbor or
-one another across an expanded 37-island map. Its rules follow the classic
+players. Play with friends or fill empty seats with server-controlled bots.
+Players gather supplies from numbered islands, chart connected sea routes,
+found outposts, upgrade them into cities, and trade with the harbor or one
+another across an expanded 37-island map. Its rules follow the classic
 base-game structure, adapted to Tidebound's larger board.
 The five resources are Wood, Brick, Sheep, Grain, and Stone.
 
@@ -49,9 +50,9 @@ prototype does not yet include accounts or persistent games.
 
 ## Game loop
 
-- The crew captain starts once at least two players have joined. Each player
-  begins with two spaced outposts, two connected free routes, and supplies
-  touching their second starting site.
+- The crew captain starts once at least two players have joined and can add
+  bots to fill open seats. Each player begins with two spaced outposts, two
+  connected free routes, and supplies touching their second starting site.
 - On your turn, roll two dice. Matching numbered islands produce supplies for
   adjacent outposts; cities produce two. A resource is not produced if the bank
   cannot supply every player owed that resource.

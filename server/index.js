@@ -4,7 +4,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocket, WebSocketServer } from 'ws';
-import { addPlayer, applyAction, createRoom } from './game.js';
+import { addPlayer, applyAction, createRoom, playBotTurn, resolveBotDiscards } from './game.js';
 
 const port = Number(process.env.PORT ?? 3001);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -12,6 +12,7 @@ const distPath = path.join(root, 'dist');
 const rooms = new Map();
 const playerSockets = new Map();
 const sockets = new Set();
+const botTimers = new Map();
 const contentTypes = {
   '.css': 'text/css; charset=utf-8',
   '.html': 'text/html; charset=utf-8',
@@ -109,6 +110,38 @@ function sendError(socket, message) {
   send(socket, { type: 'error', message });
 }
 
+function scheduleBotTurn(room) {
+  const currentPlayer = room.players[room.turnIndex];
+  if (room.phase !== 'playing' || !currentPlayer?.isBot || botTimers.has(room.code)) return;
+
+  const timer = setTimeout(() => {
+    botTimers.delete(room.code);
+    if (rooms.get(room.code) !== room) return;
+
+    try {
+      const completed = playBotTurn(room);
+      sendRoom(room);
+      if (completed) scheduleBotTurn(room);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unknown bot error.';
+      console.error(`Bot turn failed in room ${room.code}: ${message}`);
+      room.log.push(`${currentPlayer.name} could not complete its turn.`);
+      if (
+        room.phase === 'playing' &&
+        room.players[room.turnIndex]?.id === currentPlayer.id &&
+        !room.awaitingStormMove &&
+        Object.keys(room.awaitingDiscards).length === 0
+      ) {
+        applyAction(room, currentPlayer.id, { action: 'end' });
+      }
+      sendRoom(room);
+      scheduleBotTurn(room);
+    }
+  }, 650);
+
+  botTimers.set(room.code, timer);
+}
+
 function cleanName(value) {
   if (typeof value !== 'string') throw new Error('Enter a name to continue.');
   const name = value.trim().replace(/\s+/g, ' ').slice(0, 18);
@@ -179,7 +212,9 @@ function handleMessage(socket, payload) {
     const room = rooms.get(socket.roomCode);
     if (!room || !socket.playerId) throw new Error('Join a crew before taking an action.');
     applyAction(room, socket.playerId, message);
+    resolveBotDiscards(room);
     sendRoom(room);
+    scheduleBotTurn(room);
     return;
   }
 
@@ -214,6 +249,7 @@ server.listen(port, () => {
 });
 
 function shutdown() {
+  for (const timer of botTimers.values()) clearTimeout(timer);
   for (const socket of sockets) socket.close(1001, 'Server shutting down');
   webSocketServer.close();
   server.close(() => process.exit(0));

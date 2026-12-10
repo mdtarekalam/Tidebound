@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { addPlayer, applyAction, BUILD_COSTS, createBoard, createRoom, RESOURCE_TYPES } from './game.js';
+import {
+  addPlayer,
+  applyAction,
+  BUILD_COSTS,
+  createBoard,
+  createRoom,
+  playBotTurn,
+  resolveBotDiscards,
+  RESOURCE_TYPES,
+} from './game.js';
 
 function twoPlayerRoom() {
   const room = createRoom('ABC123', { id: 'host', name: 'Sailor' });
@@ -53,6 +62,51 @@ test('only the captain starts, and starting outposts are spaced with a resource 
   assert.ok(room.players.every((player) => player.pieces.routes === 2));
   assert.ok(room.players.every((player) => Object.values(player.resources).reduce((sum, amount) => sum + amount, 0) >= 2));
   assert.ok(occupied.every((node) => node.neighbors.every((id) => !room.nodes.find((other) => other.id === id)?.owner)));
+});
+
+test('only the captain can add bots to an open crew, up to four players', () => {
+  const room = createRoom('ABC123', { id: 'host', name: 'Sailor' });
+  addPlayer(room, { id: 'guest', name: 'Friend' });
+
+  assert.throws(() => applyAction(room, 'guest', { action: 'addBot' }), /Only the crew captain/);
+  applyAction(room, 'host', { action: 'addBot' });
+  applyAction(room, 'host', { action: 'addBot' });
+
+  assert.equal(room.players.length, 4);
+  assert.deepEqual(room.players.filter((player) => player.isBot).map((player) => player.name), ['Bot 1', 'Bot 2']);
+  assert.throws(() => applyAction(room, 'host', { action: 'addBot' }), /This crew is full/);
+
+  applyAction(room, 'host', { action: 'start' });
+  assert.ok(room.players.every((player) => player.score === 2));
+});
+
+test('bots discard resources and take their turn automatically', () => {
+  const room = createRoom('ABC123', { id: 'host', name: 'Sailor' });
+  applyAction(room, 'host', { action: 'addBot' });
+  applyAction(room, 'host', { action: 'start' });
+  const bot = room.players.find((player) => player.isBot);
+  assert.ok(bot);
+
+  bot.resources.Wood = 8;
+  const rolls = [0, 0.999];
+  applyAction(room, 'host', { action: 'roll' }, () => rolls.shift());
+  const botSuppliesBeforeDiscard = Object.values(bot.resources).reduce((sum, amount) => sum + amount, 0);
+  const botDiscardCount = room.awaitingDiscards[bot.id];
+  resolveBotDiscards(room);
+  assert.equal(
+    Object.values(bot.resources).reduce((sum, amount) => sum + amount, 0),
+    botSuppliesBeforeDiscard - botDiscardCount,
+  );
+  assert.equal(room.awaitingDiscards[bot.id], undefined);
+
+  const stormTarget = room.tiles.find((tile) => tile.id !== room.stormTile);
+  applyAction(room, 'host', { action: 'moveStorm', tileId: stormTarget.id }, () => 0);
+  applyAction(room, 'host', { action: 'end' });
+  for (const resource of RESOURCE_TYPES) bot.resources[resource] = 20;
+  assert.equal(playBotTurn(room, () => 0), true);
+  assert.equal(room.turnIndex, 0);
+  assert.equal(room.hasRolled, false);
+  assert.ok(room.log.some((entry) => entry.includes('Bot 1 ended their turn')));
 });
 
 test('the expanded board has enough spaced starting sites for four players', () => {

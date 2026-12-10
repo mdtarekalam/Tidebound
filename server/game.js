@@ -140,10 +140,11 @@ export function createBoard(random = Math.random) {
   return { tiles, nodes: boardNodes, routes: [...routes.values()], harbors };
 }
 
-function newPlayer(id, name, index) {
+function newPlayer(id, name, index, isBot = false) {
   return {
     id,
     name,
+    isBot,
     color: COLORS[index % COLORS.length],
     connected: true,
     score: 0,
@@ -190,10 +191,17 @@ export function addPlayer(room, identity) {
     throw new Error('That player is already in this crew.');
   }
 
-  const player = newPlayer(identity.id, identity.name, room.players.length);
+  const player = newPlayer(identity.id, identity.name, room.players.length, identity.isBot === true);
   room.players.push(player);
   room.log.push(`${player.name} joined the crew.`);
   return player;
+}
+
+function addBot(room, player) {
+  if (room.phase !== 'lobby') throw new Error('Bots can only be added before the game starts.');
+  if (room.hostId !== player.id) throw new Error('Only the crew captain can add a bot.');
+  const botNumber = room.players.filter((member) => member.isBot).length + 1;
+  addPlayer(room, { id: `bot-${randomUUID()}`, name: `Bot ${botNumber}`, isBot: true });
 }
 
 function getPlayer(room, playerId) {
@@ -692,6 +700,11 @@ export function applyAction(room, playerId, action, random = Math.random) {
     return;
   }
 
+  if (action.action === 'addBot') {
+    addBot(room, player);
+    return;
+  }
+
   if (action.action === 'offerReply') {
     respondToOffer(room, player, action);
     return;
@@ -764,4 +777,89 @@ export function applyAction(room, playerId, action, random = Math.random) {
   }
 
   throw new Error('Unknown action.');
+}
+
+export function resolveBotDiscards(room) {
+  for (const bot of room.players) {
+    const remaining = room.awaitingDiscards[bot.id];
+    if (!bot.isBot || !remaining) continue;
+
+    const cards = Object.fromEntries(RESOURCE_TYPES.map((resource) => [resource, 0]));
+    let toDiscard = remaining;
+    for (const resource of RESOURCE_TYPES) {
+      const amount = Math.min(bot.resources[resource], toDiscard);
+      cards[resource] = amount;
+      toDiscard -= amount;
+      if (toDiscard === 0) break;
+    }
+    applyAction(room, bot.id, { action: 'discard', cards });
+  }
+}
+
+function botCanConnectRoute(room, playerId, nodeId) {
+  const node = room.nodes.find((candidate) => candidate.id === nodeId);
+  if (!node || (node.owner && node.owner !== playerId)) return false;
+  if (node.owner === playerId) return true;
+  return room.routes.some(
+    (route) => route.owner === playerId && (route.a === nodeId || route.b === nodeId),
+  );
+}
+
+function getBotBuildAction(room, bot) {
+  if (bot.pieces.cities < 4 && canAfford(bot, BUILD_COSTS.city)) {
+    const node = room.nodes.find((candidate) => candidate.owner === bot.id && candidate.level === 1);
+    if (node) return { action: 'build', kind: 'city', targetId: node.id };
+  }
+
+  if (bot.pieces.settlements < 5 && canAfford(bot, BUILD_COSTS.settlement)) {
+    const node = room.nodes.find((candidate) =>
+      candidate.owner === null &&
+      candidate.neighbors.every((neighborId) => !room.nodes.find((neighbor) => neighbor.id === neighborId)?.owner) &&
+      room.routes.some(
+        (route) => route.owner === bot.id && (route.a === candidate.id || route.b === candidate.id),
+      ),
+    );
+    if (node) return { action: 'build', kind: 'settlement', targetId: node.id };
+  }
+
+  if (bot.pieces.routes < 15 && canAfford(bot, BUILD_COSTS.route)) {
+    const route = room.routes.find((candidate) =>
+      candidate.owner === null &&
+      (botCanConnectRoute(room, bot.id, candidate.a) || botCanConnectRoute(room, bot.id, candidate.b)),
+    );
+    if (route) return { action: 'build', kind: 'route', targetId: route.id };
+  }
+
+  return null;
+}
+
+export function playBotTurn(room, random = Math.random) {
+  const bot = room.players[room.turnIndex];
+  if (room.phase !== 'playing' || !bot?.isBot) return false;
+
+  if (!room.hasRolled) applyAction(room, bot.id, { action: 'roll' }, random);
+  resolveBotDiscards(room);
+  if (Object.keys(room.awaitingDiscards).length) return false;
+
+  if (room.awaitingStormMove) {
+    const candidates = room.tiles
+      .filter((tile) => tile.id !== room.stormTile)
+      .map((tile) => ({
+        tile,
+        rivals: new Set(tile.corners
+          .map((nodeId) => room.nodes.find((node) => node.id === nodeId)?.owner)
+          .filter((ownerId) => ownerId && ownerId !== bot.id)).size,
+      }))
+      .sort((left, right) => right.rivals - left.rivals);
+    applyAction(room, bot.id, { action: 'moveStorm', tileId: candidates[0].tile.id }, random);
+  }
+
+  for (let builds = 0; builds < 3 && room.phase === 'playing'; builds++) {
+    const action = getBotBuildAction(room, bot);
+    if (!action) break;
+    applyAction(room, bot.id, action, random);
+  }
+
+  if (room.phase === 'playing') applyAction(room, bot.id, { action: 'end' }, random);
+  return true;
 }
